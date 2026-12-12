@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#160d1e" />
+  <title>Mirage Blade — 7 Citadel Trials</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- TITLE SCREEN -->
+    <section id="screen-title" class="title-screen">
+      <img src="assets/backdrop.jpg" alt="Mirage Citadel Backdrop" class="title-backdrop" />
+      <div class="title-scrim"></div>
+
+      <!-- Upper-side persistent menu on Title -->
+      <header class="upper-bar">
+        <span class="tag-chip">ANIME ACTION PLATFORMER • 7 TRIALS</span>
+        <nav class="menu-pills" aria-label="Upper Menu">
+          <button id="title-fullscreen-btn" class="pill-btn" type="button">Fullscreen</button>
+          <button id="title-creator-btn" class="pill-btn" type="button">Creator Info</button>
+          <button id="title-exit-btn" class="pill-btn danger" type="button">Exit</button>
+        </nav>
+      </header>
+
+      <div class="title-body">
+        <div class="title-left">
+          <h1 class="game-title">MIRAGE<br />BLADE</h1>
+          <p class="subtitle">
+            Leap crumbling battlements, parry palace guards, and conquer 7 original desert citadel trials.
+            No logins, no cookies — pure skill.
+          </p>
+          <div class="cta-row">
+            <button id="btn-start-trial" class="btn-primary" type="button">▶ Start Trial I</button>
+            <button id="btn-mission-select" class="btn-outline" type="button">7 Missions</button>
+          </div>
+        </div>
+
+        <div class="mascot-showcase">
+          <div class="mascot-glow"></div>
+          <img src="assets/hero.png" alt="Mirage Blade Anime Mascot" class="mascot-img" />
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION SELECT SCREEN -->
+    <section id="screen-missions" class="mission-screen hidden">
+      <header class="upper-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="missions-back-btn" class="btn-outline" type="button" style="min-height:42px;padding:8px 14px;">← Back</button>
+          <div>
+            <div style="font-weight:800;color:var(--gold);font-size:18px;">THE 7 CITADEL TRIALS</div>
+            <div style="font-size:12px;color:var(--muted);">Choose any trial — all 7 unlocked</div>
+          </div>
+        </div>
+        <nav class="menu-pills">
+          <button id="missions-creator-btn" class="pill-btn" type="button">Creator Info</button>
+          <button id="missions-exit-btn" class="pill-btn danger" type="button">Exit</button>
+        </nav>
+      </header>
+      <div id="mission-grid" class="mission-grid"></div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-play" class="play-screen hidden">
+      <canvas id="game-canvas"></canvas>
+
+      <div class="hud-top">
+        <div class="hud-stats">
+          <div class="hud-meta">
+            <span id="hud-trial" style="color:var(--gold);">TRIAL 1/7</span>
+            <span id="hud-clock" style="color:var(--muted);">00:00</span>
+            <span id="hud-relics" style="color:var(--teal);">◆ 0/3</span>
+          </div>
+          <div class="hp-track"><div id="hud-hp-fill" class="hp-fill" style="width:100%;"></div></div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-boss" class="boss-pill hidden">
+            <span style="font-size:11px;font-weight:800;color:var(--crimson);">THE OBSIDIAN WARDEN</span>
+            <div class="boss-bar-track"><div id="hud-boss-fill" class="boss-bar-fill" style="width:100%;"></div></div>
+          </div>
+          <div id="hud-banner" class="banner-pill hidden"></div>
+        </div>
+
+        <!-- Upper-Side Menu Option: Pause, Creator Info & Exit -->
+        <div class="upper-menu-wrap">
+          <div class="menu-pills">
+            <button id="hud-pause-btn" class="pill-btn" type="button">⏸ Pause</button>
+            <button id="hud-menu-toggle" class="pill-btn" type="button">☰ Menu</button>
+          </div>
+          <div id="hud-menu-dropdown" class="upper-menu-dropdown hidden">
+            <button id="menu-pause-item" class="dropdown-item" type="button">⏸ Pause Game</button>
+            <button id="menu-creator-item" class="dropdown-item" type="button">👤 Creator Info</button>
+            <button id="menu-sound-item" class="dropdown-item" type="button">🔊 Sound: ON</button>
+            <button id="menu-fullscreen-item" class="dropdown-item" type="button">⛶ Fullscreen Landscape</button>
+            <button id="menu-exit-item" class="dropdown-item danger" type="button">✕ Exit Game</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div class="touch-controls">
+        <div class="touch-group">
+          <button id="pad-left" class="pad-btn lg" type="button" aria-label="Move Left">◀</button>
+          <button id="pad-right" class="pad-btn lg" type="button" aria-label="Move Right">▶</button>
+        </div>
+
+        <div class="touch-col">
+          <button id="pad-interact" class="interact-pill hidden" type="button">PULL LEVER</button>
+          <div class="pad-grid">
+            <div class="pad-subcol">
+              <button id="pad-roll" class="pad-btn teal" type="button">ROLL</button>
+              <button id="pad-block" class="pad-btn teal" type="button">PARRY</button>
+            </div>
+            <div class="pad-subcol">
+              <button id="pad-jump" class="pad-btn" type="button">JUMP</button>
+              <button id="pad-slash" class="pad-btn lg crimson" type="button">STRIKE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h2>TRIAL PAUSED</h2>
+        <button id="pause-resume-btn" class="btn-primary" type="button">Resume</button>
+        <div style="display:flex;gap:10px;">
+          <button id="pause-restart-btn" class="btn-outline" style="flex:1;" type="button">Restart</button>
+          <button id="pause-missions-btn" class="btn-outline" style="flex:1;" type="button">Missions</button>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button id="pause-creator-btn" class="btn-outline" style="flex:1;" type="button">Creator Info</button>
+          <button id="pause-sound-btn" class="btn-outline" style="flex:1;" type="button">Sound: ON</button>
+        </div>
+        <button id="pause-exit-btn" class="btn-outline" style="color:#ff9ba5;border-color:rgba(233,75,90,0.5);" type="button">Exit to Title</button>
+      </div>
+    </div>
+
+    <!-- OUTCOME MODAL -->
+    <div id="modal-outcome" class="modal-backdrop hidden">
+      <div class="modal-card" style="text-align:center;">
+        <h2 id="outcome-heading">TRIAL CLEARED</h2>
+        <div id="outcome-title" style="color:var(--teal);font-weight:700;"></div>
+        <div class="credit-row"><span>Time</span><span id="outcome-time">00:00</span></div>
+        <div class="credit-row"><span>Sun Relics</span><span id="outcome-relics">0 / 3</span></div>
+        <div class="credit-row"><span>Guards Defeated</span><span id="outcome-kills">0</span></div>
+        <div style="display:flex;gap:10px;margin-top:6px;">
+          <button id="outcome-primary-btn" class="btn-primary" style="flex:1;" type="button">Next Trial</button>
+          <button id="outcome-exit-btn" class="btn-outline" style="flex:1;" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATOR INFO MODAL -->
+    <div id="modal-creator" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h2>CREATOR INFO</h2>
+        <p style="margin:0;color:var(--muted);font-size:13px;">Original Game Design &amp; Development</p>
+        <div class="credit-row"><span>Creator</span><span>Jisan</span></div>
+        <div class="credit-row">
+          <span>Email</span>
+          <button id="copy-email-btn" class="pill-btn" type="button" style="color:var(--teal);">jisanyx@gmail.com ⧉</button>
+        </div>
+        <div class="credit-row">
+          <span>WhatsApp</span>
+          <button id="copy-wa-btn" class="pill-btn" type="button" style="color:var(--teal);">+8801344224546 ⧉</button>
+        </div>
+        <div id="copy-toast" class="hidden" style="color:var(--teal);font-size:12px;font-weight:700;"></div>
+        <p style="margin:0;color:var(--muted);font-size:12px;">
+          Mirage Blade features original copyright-free anime character mascots and 7 handcrafted citadel missions.
+        </p>
+        <button id="creator-close-btn" class="btn-primary" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- EXITED SCREEN -->
+    <div id="modal-exited" class="modal-backdrop hidden">
+      <div class="modal-card" style="text-align:center;">
+        <h2>THANK YOU FOR PLAYING</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          You have exited Mirage Blade. No login data or cookies were stored.
+        </p>
+        <button id="exited-reopen-btn" class="btn-primary" type="button">Return to Title Screen</button>
+      </div>
+    </div>
+
+    <!-- PORTRAIT ROTATE HELPER FOR MOBILE BROWSERS -->
+    <div id="portrait-helper" class="portrait-warning hidden">
+      <img src="assets/hero.png" alt="Mirage Mascot" style="height:120px;object-fit:contain;" />
+      <h2 style="margin:0;color:var(--gold);">Rotate to Landscape Fullscreen</h2>
+      <p style="margin:0;max-width:340px;color:var(--muted);font-size:14px;">
+        Turn your phone sideways for wide action controls. Some mobile browsers (like iOS Safari) block auto-rotation.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button id="rotate-fullscreen-btn" class="btn-primary" type="button">Enter Fullscreen Landscape</button>
+        <button id="rotate-dismiss-btn" class="btn-outline" type="button">Play in Portrait</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
